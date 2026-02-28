@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crossword Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0b1220;
+      --bg-2: #0e1e33;
+      --panel: rgba(13, 27, 46, 0.82);
+      --line: rgba(141, 171, 214, 0.25);
+      --ink: #ecf4ff;
+      --muted: #9db0cc;
+      --accent: #39d2c0;
+      --accent-2: #58a6ff;
+      --danger: #ff6b6b;
+      --ok: #7ef2aa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Space Grotesk", "Outfit", sans-serif;
+      background:
+        radial-gradient(1000px 440px at 8% 12%, rgba(57, 210, 192, 0.16), transparent 55%),
+        radial-gradient(900px 400px at 95% 5%, rgba(88, 166, 255, 0.22), transparent 55%),
+        linear-gradient(140deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    .mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 30%, transparent 100%);
+      opacity: 0.5;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      animation: rise 0.5s ease-out;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(30px, 5vw, 46px);
+      letter-spacing: 0.02em;
+    }
+
+    .lead {
+      color: var(--muted);
+      margin-top: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border: 1px solid rgba(126, 242, 170, 0.35);
+      border-radius: 999px;
+      font-size: 12px;
+      color: #c4f7da;
+      background: rgba(126, 242, 170, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(7, 16, 29, 0.55);
+      border: 1px solid rgba(113, 142, 186, 0.24);
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(113, 142, 186, 0.2);
+      vertical-align: top;
+    }
+
+    th {
+      color: #b9cdf0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    td input[type="text"] {
+      width: 100%;
+      background: rgba(9, 22, 38, 0.95);
+      color: #eff7ff;
+      border: 1px solid rgba(113, 142, 186, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    td input[type="text"]:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(57, 210, 192, 0.16);
+    }
+
+    .btns {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .secondary {
+      background: linear-gradient(135deg, #1f3f67, #294f80);
+      color: #dbebff;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #041524;
+    }
+
+    .danger {
+      background: rgba(255, 107, 107, 0.2);
+      color: #ffd5d5;
+      border: 1px solid rgba(255, 107, 107, 0.5);
+      width: 40px;
+    }
+
+    .error {
+      margin-top: 14px;
+      min-height: 20px;
+      color: #ffb2b2;
+      font-weight: 600;
+    }
+
+    .result {
+      margin-top: 16px;
+      display: none;
+      border: 1px solid rgba(57, 210, 192, 0.35);
+      border-radius: 12px;
+      background: rgba(15, 43, 60, 0.46);
+      padding: 12px;
+    }
+
+    .result.show { display: block; }
+
+    .result ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    a {
+      color: #9bd8ff;
+      text-decoration: none;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 760px) {
+      .wrap { margin-top: 12px; }
+      th:nth-child(3), td:nth-child(3) { width: 72px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh"></div>
+  <div class="wrap">
+    <section class="card">
+      <h1>Crossword Studio</h1>
+      <p class="lead">Design a custom crossword and export polished assets in one click.</p>
+
+      <div class="stats">
+        <span class="chip">Blank PNG + Clues</span>
+        <span class="chip">Answer PNG</span>
+        <span class="chip">Playable HTML</span>
+      </div>
+
+      <table id="wordTable">
+        <thead>
+          <tr>
+            <th style="width: 28%;">Word</th>
+            <th>Clue</th>
+            <th style="width: 80px;">Delete</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="btns">
+        <button class="secondary" id="addRowBtn" type="button">Add Row</button>
+        <button class="primary" id="generateBtn" type="button">Generate Crossword</button>
+      </div>
+
+      <div id="error" class="error"></div>
+
+      <section id="result" class="result">
+        <strong>Generated files</strong>
+        <ul id="fileList"></ul>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    const tbody = document.querySelector('#wordTable tbody');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const generateBtn = document.getElementById('generateBtn');
+    const errorEl = document.getElementById('error');
+    const resultEl = document.getElementById('result');
+    const fileListEl = document.getElementById('fileList');
+
+    function addRow(word = '', clue = '') {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="answer" value="${word}" placeholder="e.g. PYTHON" /></td>
+        <td><input type="text" class="clue" value="${clue}" placeholder="e.g. Language used in web backends" /></td>
+        <td><button type="button" class="danger removeBtn">X</button></td>
+      `;
+      tr.querySelector('.removeBtn').addEventListener('click', () => tr.remove());
+      tbody.appendChild(tr);
+    }
+
+    addRow('PYTHON', 'Language used for backend scripting');
+    addRow('FLASK', 'Minimal Python web framework');
+    addRow('PUZZLE', 'A game that challenges problem solving');
+    addRow('BROWSER', 'Where this app UI runs');
+    addRow('OVERLAP', 'Crossword quality tends to improve with this');
+
+    addRowBtn.addEventListener('click', () => addRow());
+
+    generateBtn.addEventListener('click', async () => {
+      errorEl.textContent = '';
+      resultEl.classList.remove('show');
+      fileListEl.innerHTML = '';
+
+      const rows = [...tbody.querySelectorAll('tr')];
+      const entries = rows.map(row => ({
+        answer: row.querySelector('.answer').value.trim(),
+        clue: row.querySelector('.clue').value.trim(),
+      })).filter(e => e.answer && e.clue);
+
+      if (entries.length < 3) {
+        errorEl.textContent = 'Enter at least 3 valid word + clue rows.';
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating...';
+
+      try {
+        const res = await fetch('/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ entries }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorEl.textContent = data.error || 'Failed to generate crossword.';
+          return;
+        }
+
+        Object.entries(data.files || {}).forEach(([key, url]) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<a href="${url}" target="_blank" rel="noopener">${key}</a>`;
+          fileListEl.appendChild(li);
+        });
+
+        resultEl.classList.add('show');
+      } catch (_) {
+        errorEl.textContent = 'Request failed. Check server logs.';
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Crossword';
+      }
+    });
+  </script>
+</body>
+</html>

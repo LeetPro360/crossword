@@ -1,0 +1,6 @@
+__pycache__/
+outputs/
+build/
+dist/
+*.spec.bak
+CrosswordApp.spec
